@@ -11,7 +11,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-const val DEFAULT_MODEL = "gemini-3.6-flash"
+const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 /** Клиент Gemini API (бесплатный ключ из aistudio.google.com). */
 class Gemini(private val key: () -> String, private val model: () -> String) {
@@ -64,8 +64,9 @@ class Gemini(private val key: () -> String, private val model: () -> String) {
                     it.contains("flash") && !it.contains("tts") && !it.contains("image") && !it.contains("live") &&
                         !it.contains("audio") && !it.contains("preview") && !it.contains("exp")
                 }
-                val best = flash.firstOrNull { it == "gemini-3.6-flash" }
-                    ?: flash.filter { !it.contains("lite") }.maxOrNull()
+                val best = flash.filter { it.contains("lite") && !it.contains("latest") }.maxOrNull()
+                    ?: flash.firstOrNull { it == "gemini-flash-lite-latest" }
+                    ?: flash.firstOrNull { it == "gemini-3.6-flash" }
                     ?: flash.maxOrNull()
                     ?: names.firstOrNull()
                 Triple(true, "Ключ рабочий ✅ Доступно моделей: ${names.size}. Выбрана: $best", best)
@@ -117,7 +118,7 @@ class Gemini(private val key: () -> String, private val model: () -> String) {
         m in noThinkCfg -> null
         m.startsWith("gemini-2.5") && !m.contains("pro") -> JSONObject().put("thinkingBudget", 0)
         m.startsWith("gemini-2") -> null
-        else -> JSONObject().put("thinkingLevel", "low")
+        else -> JSONObject().put("thinkingLevel", "minimal")
     }
 
     private suspend fun once(k: String, m: String, system: String, contents: JSONArray, tools: JSONArray?): JSONObject {
@@ -126,7 +127,7 @@ class Gemini(private val key: () -> String, private val model: () -> String) {
         } catch (e: IOException) {
             val msg = e.message ?: ""
             if (e !is Busy && e !is NoModel && thinkingConfig(m) != null &&
-                (msg.contains("thinking", true) || msg.contains("Invalid", true) || msg.contains("Unknown name", true))
+                (msg.contains("thinking", true) || msg.contains("minimal", true) || msg.contains("Invalid", true) || msg.contains("Unknown name", true))
             ) {
                 noThinkCfg.add(m)
                 return onceRaw(k, m, system, contents, tools, null)
@@ -175,7 +176,7 @@ class Gemini(private val key: () -> String, private val model: () -> String) {
         }
 
     companion object {
-        val FALLBACKS = listOf("gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-flash-lite-latest")
+        val FALLBACKS = listOf("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-flash-latest")
     }
 }
 

@@ -53,7 +53,7 @@ class DriveViewModel : ViewModel() {
     private var cacheDir: File? = null
     private val gemini = Gemini(
         key = { prefs?.getString("gemini_key", "") ?: "" },
-        model = { prefs?.getString("gemini_model", DEFAULT_MODEL) ?: DEFAULT_MODEL },
+        model = { geminiModel() },
     )
 
     var screen by mutableStateOf(Screen.CHAT)
@@ -98,7 +98,11 @@ class DriveViewModel : ViewModel() {
     }
 
     fun geminiKey() = prefs?.getString("gemini_key", "") ?: ""
-    fun geminiModel() = prefs?.getString("gemini_model", DEFAULT_MODEL) ?: DEFAULT_MODEL
+    fun geminiModel(): String {
+        val m = prefs?.getString("gemini_model", DEFAULT_MODEL) ?: DEFAULT_MODEL
+        // старые значения по умолчанию → новая быстрая модель
+        return if (m in setOf("gemini-flash-latest", "gemini-3.6-flash", "")) DEFAULT_MODEL else m
+    }
     fun rules() = prefs?.getString("rules", "") ?: ""
     var checkResult by mutableStateOf<String?>(null)
     var checking by mutableStateOf(false)
@@ -129,6 +133,14 @@ class DriveViewModel : ViewModel() {
         attachments.addAll(added)
         messages.add(ChatMsg(true, "", attachNames = added.map { it.name }))
         messages.add(ChatMsg(false, "Получил ${if (added.size == 1) "файл" else "файлы (${added.size})"}. Куда положить? Скажите или напишите название папки."))
+    }
+
+    fun newChat() {
+        if (thinking) return
+        history.clear()
+        messages.clear()
+        attachments.clear()
+        messages.add(ChatMsg(false, "Новый чат. Что сделать?"))
     }
 
     fun removeAttachment(a: Attachment) {
@@ -196,7 +208,7 @@ class DriveViewModel : ViewModel() {
     }
 
     private fun trimHistory() {
-        while (history.size > 40) {
+        while (history.size > 14) {
             history.removeAt(0)
             while (history.isNotEmpty() && !isUserText(history[0])) history.removeAt(0)
         }

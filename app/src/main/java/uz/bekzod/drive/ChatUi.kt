@@ -138,6 +138,7 @@ private fun ChatScreen(vm: DriveViewModel, onMic: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = { vm.newChat() }, enabled = !vm.thinking) { Text("🧹", fontSize = 20.sp) }
                     IconButton(onClick = { vm.openFiles() }) { Text("📁", fontSize = 22.sp) }
                     IconButton(onClick = { vm.showSettings = true }) {
                         Icon(Icons.Default.Settings, contentDescription = "Настройки", tint = Muted)
