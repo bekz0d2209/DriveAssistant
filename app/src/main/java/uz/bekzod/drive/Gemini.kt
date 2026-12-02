@@ -222,6 +222,12 @@ object Tools {
     "file_id":{"type":"STRING"},
     "rows":{"type":"ARRAY","items":{"type":"ARRAY","items":{"type":"STRING"}}}},
    "required":["file_id","rows"]}},
+ {"name":"update_cells","description":"Изменить ячейки в существующей Google Таблице (например, поставить отметку в строке). Сначала прочитай таблицу через read_file: строка N в CSV = строка N в таблице (1 — заголовок). Колонки: A, B, C...",
+  "parameters":{"type":"OBJECT","properties":{
+    "file_id":{"type":"STRING"},
+    "range":{"type":"STRING","description":"Ячейка или диапазон, например 'F5' или 'A5:F5'"},
+    "rows":{"type":"ARRAY","items":{"type":"ARRAY","items":{"type":"STRING"}},"description":"Значения, например [[\"✅\"]]"}},
+   "required":["file_id","range","rows"]}},
  {"name":"create_document","description":"Создать Google Документ (аналог Word) с текстом.",
   "parameters":{"type":"OBJECT","properties":{
     "name":{"type":"STRING"},

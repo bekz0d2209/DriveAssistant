@@ -210,6 +210,20 @@ class DriveApi(private val tokenProvider: suspend (force: Boolean) -> String) {
         return raw { Request.Builder().url(url).get() }
     }
 
+    /** Записать значения в диапазон, например "F5" или "A5:F5" (первый лист). */
+    suspend fun updateCells(spreadsheetId: String, range: String, rows: List<List<String>>) {
+        val values = JSONArray()
+        rows.forEach { r -> values.put(JSONArray(r)) }
+        val b = JSONObject().put("values", values).toString().toRequestBody(json)
+        val url = "https://sheets.googleapis.com/v4/spreadsheets".toHttpUrl().newBuilder()
+            .addPathSegment(spreadsheetId)
+            .addPathSegment("values")
+            .addPathSegment(range)
+            .addQueryParameter("valueInputOption", "USER_ENTERED")
+            .build()
+        call { Request.Builder().url(url).put(b) }
+    }
+
     /** Добавить строки в конец Google Таблицы (нужен включённый Google Sheets API). */
     suspend fun appendRows(spreadsheetId: String, rows: List<List<String>>) {
         val values = JSONArray()

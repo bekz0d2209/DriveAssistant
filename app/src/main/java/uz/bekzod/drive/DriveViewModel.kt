@@ -324,6 +324,12 @@ class DriveViewModel : ViewModel() {
                     touched[id] = api.get(id)
                     JSONObject().put("result", "ok")
                 }
+                "update_cells" -> {
+                    val id = a.optString("file_id")
+                    api.updateCells(id, a.optString("range"), rowsOf(a.optJSONArray("rows")))
+                    touched[id] = api.get(id)
+                    JSONObject().put("result", "ok")
+                }
                 "create_document" -> {
                     val (pid, p) = api.resolvePath(a.optString("folder"), true)
                     val f = api.upload(
